@@ -840,6 +840,16 @@ main > .container {
   list-style: decimal;
 }
 
+/* Tistory zeroes paragraph margins inside its content wrapper. Restore them for
+   Markdown posts; the default editor (data-ke-size) spaces with blank lines. */
+.post-content .tt_article_useless_p_margin p:not([data-ke-size]) {
+  margin-bottom: 1.5rem !important;
+}
+
+.post-content .tt_article_useless_p_margin :is(li, blockquote) > p:last-child {
+  margin-bottom: 0 !important;
+}
+
 .post-content li {
   margin-bottom: 0.4rem;
   line-height: 1.8;
