@@ -184,12 +184,14 @@
                 </s_article_rep_thumbnail>
 
                 <div class="post-info">
-                  <a href="[##_article_rep_category_link_##]" class="post-category">[##_article_rep_category_##]</a>
+                  <div class="post-card-meta">
+                    <a href="[##_article_rep_category_link_##]" class="post-category">[##_article_rep_category_##]</a>
+                    <time class="post-date">[##_article_rep_date_##]</time>
+                  </div>
                   <h2 class="post-title">
                     <a href="[##_article_rep_link_##]">[##_article_rep_title_##]</a>
                   </h2>
                   <p class="post-summary">[##_article_rep_summary_##]</p>
-                  <time class="post-date">[##_article_rep_date_##]</time>
                 </div>
               </article>
             </s_index_article_rep>
@@ -413,7 +415,7 @@
         <!-- Category navigation (always visible) -->
         <div class="sidebar-widget sidebar-category">
           <h3 class="sidebar-widget-title">카테고리</h3>
-          [##_category_##]
+          [##_category_list_##]
         </div>
 
         <!-- Recent posts (populated by JS from the blog RSS feed) -->

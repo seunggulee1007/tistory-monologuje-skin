@@ -479,7 +479,7 @@
     // Laptop widths have no left margin for the TOC: keep it in the sticky
     // sidebar so it follows the reader. Elsewhere it stays above the post body.
     var sidebar = document.querySelector('.layout:not(.no-sidebar) .sidebar');
-    var inSidebar = window.matchMedia('(min-width: 1025px) and (max-width: 1500px)');
+    var inSidebar = window.matchMedia('(min-width: 1025px) and (max-width: 1640px)');
     var isNarrow = window.matchMedia('(max-width: 1024px)');
 
     function placeTOC() {

@@ -254,6 +254,10 @@ blockquote p:last-child {
   margin-bottom: 0;
 }
 
+.header-logo {
+  font-size: 1.25rem;
+}
+
 .header-logo a {
   font-size: 1.25rem;
   font-weight: 700;
@@ -543,32 +547,26 @@ main > .container {
 .post-list {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
 }
 
 .post-card {
   position: relative;
   display: flex;
   flex-direction: row;
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  cursor: pointer;
-  transition: box-shadow var(--transition-base),
-    border-color var(--transition-base),
-    transform var(--transition-base);
+  gap: 1.5rem;
+  padding: 1.75rem 0;
+  border-bottom: 1px solid var(--border-color);
 }
 
-.post-card:hover {
-  box-shadow: var(--shadow-md);
-  border-color: var(--border-hover);
-  transform: translateY(-2px);
+.post-card:first-child {
+  padding-top: 0;
 }
 
 .post-card .post-thumbnail {
-  width: 200px;
-  min-height: 160px;
+  width: 180px;
+  aspect-ratio: 4 / 3;
+  align-self: flex-start;
+  border-radius: var(--radius-sm);
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -587,35 +585,31 @@ main > .container {
 .post-card .post-info {
   display: flex;
   flex-direction: column;
-  padding: 1.5rem;
   flex: 1;
   min-width: 0;
 }
 
+.post-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
 .post-card .post-category {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #ffffff;
-  background-color: var(--accent);
-  padding: 0.2em 0.6em;
-  border-radius: 4px;
-  margin-bottom: 0.625rem;
-  width: fit-content;
+  color: inherit;
   text-decoration: none;
-  transition: background-color var(--transition-base);
 }
 
 .post-card .post-category:hover {
-  background-color: var(--accent-hover);
-  text-decoration: none;
+  color: var(--accent);
 }
 
 .post-card .post-title {
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.375rem;
+  font-weight: 700;
   line-height: 1.4;
   margin-bottom: 0.5rem;
 }
@@ -638,15 +632,14 @@ main > .container {
   z-index: 1;
 }
 
-.post-card .post-title a:hover {
+.post-card:hover .post-title a {
   color: var(--accent);
   text-decoration: none;
 }
 
 .post-card .post-date {
   font-size: 0.8125rem;
-  color: var(--text-tertiary);
-  margin-top: 0.75rem;
+  color: var(--text-secondary);
 }
 
 .post-card .post-summary {
@@ -654,7 +647,7 @@ main > .container {
   color: var(--text-secondary);
   line-height: 1.6;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin-bottom: 0;
@@ -673,9 +666,15 @@ main > .container {
 
 .post-list.grid-view .post-card {
   flex-direction: column;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 .post-list.grid-view .post-card .post-thumbnail {
+  border-radius: 0;
   width: 100%;
   min-height: 0;
   aspect-ratio: 16 / 9;
@@ -693,12 +692,10 @@ main > .container {
   -webkit-line-clamp: 2;
 }
 
-.post-card.notice {
-  border-left: 3px solid var(--accent);
-}
-
 .notice-badge {
   display: inline-block;
+  width: fit-content;
+  margin-bottom: 0.5rem;
   font-size: 0.6875rem;
   font-weight: 600;
   color: var(--accent);
@@ -714,8 +711,15 @@ main > .container {
    8. Single Post
    -------------------------------------------------------------------------- */
 
+.post {
+  max-width: var(--content-max-width);
+}
+
+.no-sidebar .post {
+  margin: 0 auto;
+}
+
 .post-header {
-  text-align: center;
   padding-bottom: 2rem;
   margin-bottom: 2.5rem;
   border-bottom: 1px solid var(--border-color);
@@ -748,7 +752,6 @@ main > .container {
 .post-header .post-meta {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 1rem;
   font-size: 0.875rem;
   color: var(--text-tertiary);
@@ -767,7 +770,6 @@ main > .container {
   display: flex;
   gap: 0.5rem;
   margin-top: 1rem;
-  justify-content: center;
 }
 
 .post-admin a {
@@ -786,11 +788,6 @@ main > .container {
 }
 
 /* Post Content */
-
-.post-content {
-  max-width: var(--content-max-width);
-  margin: 0 auto;
-}
 
 .post-content p {
   margin-bottom: 1.5rem;
@@ -1138,7 +1135,7 @@ pre code::-webkit-scrollbar-thumb:hover {
 }
 
 /* Hide TOC on smaller screens where there's no room */
-@media (max-width: 1500px) {
+@media (max-width: 1640px) {
   .toc {
     position: static;
     width: 100%;
@@ -1662,6 +1659,11 @@ pre code::-webkit-scrollbar-thumb:hover {
 .sidebar-widget:last-child {
   border-bottom: none;
   padding-bottom: 0;
+}
+
+/* Widgets with a title but no content */
+.sidebar-widget:has(> .sidebar-widget-title:last-child) {
+  display: none;
 }
 
 .sidebar-widget-title {
@@ -2446,7 +2448,7 @@ html.dark .plantuml-diagram img {
 .sidebar-category .tt_category a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.375rem;
   padding: 0.4rem 0.5rem;
   font-size: 0.875rem;
   color: var(--text-secondary);
@@ -2480,7 +2482,7 @@ html.dark .plantuml-diagram img {
 }
 
 .sidebar-category .tt_category ul ul {
-  padding-left: 1rem;
+  padding-left: 0.75rem;
 }
 
 .sidebar-category .tt_category ul ul a {
@@ -2488,61 +2490,14 @@ html.dark .plantuml-diagram img {
   padding: 0.3rem 0.5rem;
 }
 
-.sidebar-category .tt_category ul ul ul {
-  padding-left: 0.75rem;
-}
-
-.sidebar-category .tt_category ul ul ul a {
-  font-size: 0.75rem;
-  color: var(--text-tertiary);
-}
-
-/* Tistory default category tree widget (table-based) */
-.sidebar-category #treeComponent td.branch3 {
-  cursor: pointer;
-}
-
-.sidebar-category #treeComponent td.branch3 div {
-  font-size: 0.875rem;
-  padding: 0.3rem 0.25rem;
-  border-radius: var(--radius-sm);
-  transition: color var(--transition-base), background-color var(--transition-base);
-}
-
-.sidebar-category #treeComponent td.branch3:hover div {
-  color: var(--accent) !important;
-  background-color: var(--accent-light);
-}
-
-.sidebar-category #treeComponent .c_cnt {
-  font-size: 0.75rem;
-  color: var(--text-tertiary) !important;
-}
-
-.sidebar-category #treeComponent img[src*="new_ico"] {
-  display: inline;
-}
-
-/* Hide Tistory's decorative tree icons (root folder, leaf markers) for a clean
-   text list. The new-post "N" badge (new_ico) is kept — it conveys information —
-   and expand/collapse toggles (tab_plus/tab_minus) are left untouched so
-   collapsible category trees keep working. */
-.sidebar-category #treeComponent img[src*="tab_top"],
-.sidebar-category #treeComponent img[src*="tab_isleaf"] {
-  display: none !important;
-}
-
-/* Dark mode: override Tistory's inline hardcoded colors */
-html.dark .sidebar-category #treeComponent td.branch3 div {
-  color: var(--text-secondary) !important;
-}
-
-html.dark .sidebar-category #treeComponent table[style*="background-color"] {
-  background-color: transparent !important;
-}
-
-html.dark .sidebar-category #treeComponent .ib {
-  filter: invert(1);
+/* Tistory's "N" new-post gif, redrawn as a dot */
+.sidebar-category .tt_category img {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--accent);
+  object-position: -99px;
 }
 
 
@@ -2771,10 +2726,6 @@ html.dark .sidebar-category #treeComponent .ib {
     aspect-ratio: 16 / 9;
   }
 
-  .post-card .post-info {
-    padding: 1.25rem;
-  }
-
   /* Grid view - single column */
   .post-list.grid-view {
     grid-template-columns: 1fr;
@@ -2900,10 +2851,6 @@ html.dark .sidebar-category #treeComponent .ib {
   }
 
   /* Post card */
-  .post-card .post-info {
-    padding: 1rem;
-  }
-
   .post-card .post-title {
     font-size: 1.0625rem;
   }
