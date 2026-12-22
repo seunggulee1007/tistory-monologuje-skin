@@ -2272,6 +2272,10 @@ html.dark .plantuml-diagram img {
   cursor: zoom-in;
 }
 
+.post-content a img {
+  cursor: pointer;
+}
+
 
 /* --------------------------------------------------------------------------
    25. Keyboard Shortcuts Overlay

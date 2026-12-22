@@ -967,6 +967,8 @@
     // Attach click to all post images
     var images = postContent.querySelectorAll('img');
     for (var i = 0; i < images.length; i++) {
+      // Tistory opens its own viewer for [data-phocus]; linked images follow the link
+      if (images[i].closest('[data-phocus], a')) continue;
       images[i].addEventListener('click', createImageClickHandler(images[i]));
     }
 
@@ -1035,7 +1037,14 @@
       // Ignore if modifier keys are held (except shift for ?)
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-      switch (e.key) {
+      // With a Korean IME active e.key is a jamo (or "Process"), so fall back to
+      // the physical key
+      var key = e.key;
+      if (/^[ㄱ-ㅣ]$|^Process$/.test(key) && /^Key[A-Z]$/.test(e.code)) {
+        key = e.code.charAt(3).toLowerCase();
+      }
+
+      switch (key) {
         case '/':
           e.preventDefault();
           var searchBtn = document.querySelector('.search-toggle');
