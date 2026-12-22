@@ -489,6 +489,17 @@ main > .container {
   min-width: 0;
 }
 
+.list-title {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.list-empty {
+  padding: 4rem 0;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
 .cover-section {
   text-align: center;
   padding: 3rem 0 2rem;
@@ -928,7 +939,7 @@ main > .container {
   margin-bottom: 2rem;
 }
 
-.protected-post form {
+.protected-post__form {
   display: flex;
   gap: 0.5rem;
   max-width: 360px;
@@ -951,7 +962,7 @@ main > .container {
   border-color: var(--accent);
 }
 
-.protected-post button[type="submit"] {
+.protected-post__form button {
   padding: 0.75rem 1.5rem;
   background-color: var(--accent);
   color: #fff;
@@ -962,7 +973,7 @@ main > .container {
   transition: background-color var(--transition-base);
 }
 
-.protected-post button[type="submit"]:hover {
+.protected-post__form button:hover {
   background-color: var(--accent-hover);
 }
 
@@ -1583,7 +1594,7 @@ pre code::-webkit-scrollbar-thumb:hover {
   accent-color: var(--accent);
 }
 
-/* Submit button (shared for comment + guestbook) */
+/* Submit button */
 .btn-submit {
   display: inline-flex;
   align-items: center;
@@ -1814,122 +1825,19 @@ pre code::-webkit-scrollbar-thumb:hover {
    16. Guestbook
    -------------------------------------------------------------------------- */
 
-.guestbook-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+/* Tistory's built-in guestbook widget has light-only inputs */
+html.dark .tt-box-account input,
+html.dark .tt-box-textarea {
+  background-color: var(--bg-secondary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
 }
 
-.guestbook-entry {
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 1.25rem;
-  transition: border-color var(--transition-base);
+html.dark .tt-cmt,
+html.dark .tt_desc,
+html.dark .tt-link-user {
+  color: var(--text-primary) !important;
 }
-
-.guestbook-entry:hover {
-  border-color: var(--border-hover);
-}
-
-.guestbook-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.guestbook-author {
-  font-weight: 600;
-  font-size: 0.9375rem;
-}
-
-.guestbook-date {
-  font-size: 0.8125rem;
-  color: var(--text-tertiary);
-}
-
-.guestbook-body {
-  font-size: 0.9375rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-}
-
-.guestbook-body p:last-child {
-  margin-bottom: 0;
-}
-
-.guestbook-entry > .comment-reply {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  padding-left: 1rem;
-  border-top: 1px solid var(--border-color);
-  border-left: 3px solid var(--accent);
-}
-
-.guestbook-form {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border-color);
-}
-
-.guestbook-form textarea {
-  width: 100%;
-  min-height: 120px;
-  padding: 1rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  resize: vertical;
-  outline: none;
-  transition: border-color var(--transition-base);
-}
-
-.guestbook-form textarea:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-light);
-}
-
-.guestbook-form .form-row {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.guestbook-form input[type="text"],
-.guestbook-form input[type="password"],
-.guestbook-form input[type="url"] {
-  flex: 1;
-  min-width: 120px;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 0.875rem;
-  outline: none;
-  transition: border-color var(--transition-base);
-}
-
-.guestbook-form input[type="text"]:focus,
-.guestbook-form input[type="password"]:focus,
-.guestbook-form input[type="url"]:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-light);
-}
-
-.guestbook-form input[type="url"] {
-  display: block;
-  width: 100%;
-  margin-top: 0.75rem;
-}
-
-/* .btn-submit styles now shared — see comment section */
 
 
 /* --------------------------------------------------------------------------
@@ -2991,11 +2899,6 @@ html.dark .sidebar-category #treeComponent .ib {
     height: 42px;
     bottom: 1.25rem;
     right: 1.25rem;
-  }
-
-  /* Guestbook */
-  .guestbook-entry {
-    padding: 1rem;
   }
 
   /* Search */

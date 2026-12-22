@@ -144,15 +144,32 @@
              ====================================================== -->
         <div class="post-list">
           <s_notice_rep>
-            <article class="post-card notice">
-              <div class="post-info">
-                <span class="notice-badge">공지</span>
-                <h2 class="post-title">
-                  <a href="[##_notice_rep_link_##]">[##_notice_rep_title_##]</a>
-                </h2>
-                <time class="post-date" datetime="[##_notice_rep_date_##]">[##_notice_rep_date_##]</time>
-              </div>
-            </article>
+            <s_index_article_rep>
+              <article class="post-card notice">
+                <div class="post-info">
+                  <span class="notice-badge">공지</span>
+                  <h2 class="post-title">
+                    <a href="[##_notice_rep_link_##]">[##_notice_rep_title_##]</a>
+                  </h2>
+                  <time class="post-date">[##_notice_rep_date_##]</time>
+                </div>
+              </article>
+            </s_index_article_rep>
+
+            <s_permalink_article_rep>
+              <article class="post">
+                <header class="post-header">
+                  <span class="notice-badge">공지</span>
+                  <h1 class="post-title">[##_notice_rep_title_##]</h1>
+                  <div class="post-meta">
+                    <time>[##_notice_rep_date_##]</time>
+                  </div>
+                </header>
+                <div class="post-content" data-post-content>
+                  [##_notice_rep_desc_##]
+                </div>
+              </article>
+            </s_permalink_article_rep>
           </s_notice_rep>
 
           <s_article_rep>
@@ -257,9 +274,7 @@
                                 <div class="comment-body">[##_rp_rep_desc_##]</div>
                                 <div class="comment-actions">
                                   <button type="button" onclick="[##_rp_rep_onclick_reply_##]">답글</button>
-                                  <s_rp_rep_admin>
-                                    <button type="button" onclick="[##_rp_rep_onclick_delete_##]">삭제</button>
-                                  </s_rp_rep_admin>
+                                  <button type="button" onclick="[##_rp_rep_onclick_delete_##]">수정/삭제</button>
                                 </div>
                               </div>
                             </div>
@@ -278,9 +293,7 @@
                                         </div>
                                         <div class="comment-body">[##_rp_rep_desc_##]</div>
                                         <div class="comment-actions">
-                                          <s_rp_rep_admin>
-                                            <button type="button" onclick="[##_rp_rep_onclick_delete_##]">삭제</button>
-                                          </s_rp_rep_admin>
+                                          <button type="button" onclick="[##_rp_rep_onclick_delete_##]">수정/삭제</button>
                                         </div>
                                       </div>
                                     </div>
@@ -330,71 +343,34 @@
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-            <h2 class="protected-post__title">보호된 글입니다</h2>
+            <h2 class="protected-post__title">[##_article_rep_title_##]</h2>
             <p class="protected-post__desc">이 글은 비밀번호로 보호되어 있습니다.</p>
-            <form class="protected-post__form">
-              [##_article_password_##]
-            </form>
+            <div class="protected-post__form">
+              <label for="[##_article_password_##]" class="sr-only">비밀번호</label>
+              <input type="password" maxlength="16" id="[##_article_password_##]" name="[##_article_password_##]" placeholder="비밀번호" onkeydown="if (event.keyCode == 13) [##_article_dissolve_##]">
+              <button type="button" onclick="[##_article_dissolve_##]">확인</button>
+            </div>
           </div>
         </s_article_protected>
 
         <!-- ======================================================
              GUESTBOOK
              ====================================================== -->
-        [##_guestbook_group_##]
+        <s_guest>
+          [##_guestbook_group_##]
+        </s_guest>
 
-        <s_guestbook_rep>
-          <div class="guestbook">
-            <div class="guestbook-list">
-              <s_guestbook_rep_rep>
-                <div class="guestbook-entry" id="[##_guestbook_rep_id_##]">
-                  <div class="guestbook-header">
-                    <span class="guestbook-author">[##_guestbook_rep_name_##]</span>
-                    <time class="guestbook-date">[##_guestbook_rep_date_##]</time>
-                  </div>
-                  <div class="guestbook-body">[##_guestbook_rep_desc_##]</div>
-                  <div class="comment-actions">
-                    <button type="button" onclick="[##_guestbook_rep_onclick_reply_##]">답글</button>
-                    <button type="button" onclick="[##_guestbook_rep_onclick_delete_##]">삭제</button>
-                  </div>
-
-                  <!-- Guestbook replies -->
-                  <s_guestbook_rep_reply>
-                    <div class="comment-reply">
-                      <div class="comment-header">
-                        <span class="comment-author">[##_guestbook_rep_reply_name_##]</span>
-                        <time class="comment-date">[##_guestbook_rep_reply_date_##]</time>
-                      </div>
-                      <div class="comment-body">[##_guestbook_rep_reply_desc_##]</div>
-                      <div class="comment-actions">
-                        <button type="button" onclick="[##_guestbook_rep_reply_onclick_delete_##]">삭제</button>
-                      </div>
-                    </div>
-                  </s_guestbook_rep_reply>
-                </div>
-              </s_guestbook_rep_rep>
-            </div>
-
-            <!-- Guestbook write form -->
-            [##_guestbook_input_form_##]
-            <div class="guestbook-form">
-              <div class="form-row">
-                <input type="text" name="name" placeholder="이름" value="[##_guestbook_input_name_##]">
-                <input type="password" name="password" placeholder="비밀번호" value="[##_guestbook_input_password_##]">
-              </div>
-              <input type="url" name="homepage" placeholder="홈페이지" value="[##_guestbook_input_homepage_##]">
-              <textarea name="comment" rows="4" placeholder="방명록을 남겨주세요">[##_guestbook_input_comment_##]</textarea>
-              <div class="form-row">
-                <label>
-                  <input type="checkbox" name="secret" [##_guestbook_input_is_secret_##]>
-                  <span>비밀글</span>
-                </label>
-                <button type="submit" class="btn-submit">등록</button>
-              </div>
-            </div>
-            [##_guestbook_input_form_##]
+        <!-- ======================================================
+             TAG CLOUD (/tag)
+             ====================================================== -->
+        <s_tag>
+          <h1 class="list-title">태그</h1>
+          <div class="post-tags">
+            <s_tag_rep>
+              <a href="[##_tag_link_##]" class="[##_tag_class_##]">[##_tag_name_##]</a>
+            </s_tag_rep>
           </div>
-        </s_guestbook_rep>
+        </s_tag>
 
         <!-- ======================================================
              PAGINATION
