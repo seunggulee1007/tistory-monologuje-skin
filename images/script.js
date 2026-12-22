@@ -1260,7 +1260,213 @@
   }
 
   // --------------------------------------------------
-  // Module 19: Init
+  // Module 19: Series
+  // --------------------------------------------------
+  // A category named "설명 - 제품명" is a series: its posts are numbered episodes.
+  function getSeriesList() {
+    var links = document.querySelectorAll('.sidebar-category .category_list a');
+    var series = [];
+    for (var i = 0; i < links.length; i++) {
+      // The visible label may be truncated, the URL holds the full name
+      var name = categoryName(links[i]);
+      var cut = name.lastIndexOf(' - ');
+      var count = links[i].querySelector('.c_cnt');
+      count = count ? parseInt(count.textContent.replace(/\D/g, ''), 10) : 0;
+      if (cut < 1 || !count) continue;
+      series.push({
+        category: name,
+        title: name.slice(cut + 3),
+        desc: name.slice(0, cut),
+        url: links[i].getAttribute('href'),
+        count: count,
+        isNew: !!links[i].querySelector('img')
+      });
+    }
+    return series;
+  }
+
+  function categoryName(link) {
+    try {
+      return decodeURIComponent(link.getAttribute('href').replace(/^.*\/category\//, ''));
+    } catch (_) {
+      return '';
+    }
+  }
+
+  // Read one page of a category list (newest first), cached for 10 minutes
+  function fetchCategoryPage(url, page) {
+    var key = 'monolog-series:' + url + ':' + page;
+    try {
+      var cached = JSON.parse(sessionStorage.getItem(key));
+      if (cached && Date.now() - cached.time < 600000) return Promise.resolve(cached.posts);
+    } catch (_) { /* storage unavailable */ }
+
+    return fetch(url + '?page=' + page).then(function(res) {
+      return res.ok ? res.text() : Promise.reject();
+    }).then(function(html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var cards = doc.querySelectorAll('.post-card:not(.notice)');
+      var posts = [];
+      for (var i = 0; i < cards.length; i++) {
+        var link = cards[i].querySelector('.post-title a');
+        var cover = cards[i].querySelector('.post-thumbnail img');
+        posts.push({
+          url: link.getAttribute('href'),
+          title: episodeTitle(link.textContent),
+          cover: cover ? cover.getAttribute('src') : ''
+        });
+      }
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), posts: posts }));
+      } catch (_) { /* storage unavailable */ }
+      return posts;
+    });
+  }
+
+  // Drop the series label from a title: "[X 개발기 #3] 제목", "제목 [X 개발기 3편]", "제목 | X 개발기 3편"
+  function episodeTitle(title) {
+    return title.trim()
+      .replace(/^\[[^\]]*개발기[^\]]*\]\s*|\s*\[[^\]]*개발기[^\]]*\]$/g, '')
+      .replace(/\s*\|[^|]*개발기[^|]*$/, '') || title.trim();
+  }
+
+  function createEl(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  }
+
+  function createCover(post) {
+    var img = createEl('img', 'series-cover');
+    img.src = post.cover;
+    img.alt = '';
+    return img;
+  }
+
+  // Home: every series at a glance, above the post list
+  function initSeriesHome() {
+    var list = document.querySelector('.post-list');
+    if (!list || window.location.pathname !== '/' || /[?&]page=(?!1(&|$))/.test(window.location.search)) return;
+    var series = getSeriesList();
+    if (!series.length) return;
+
+    // Recently updated first, then longest
+    series.sort(function(a, b) { return (b.isNew - a.isNew) || (b.count - a.count); });
+
+    var section = createEl('section', 'series-home');
+    section.appendChild(createEl('h2', 'section-title', '연재'));
+    var grid = createEl('div', 'series-grid');
+    section.appendChild(grid);
+
+    // Every list on the blog has the same page size, so the first episode's page is known
+    var pageSize = list.querySelectorAll('.post-card:not(.notice)').length;
+
+    series.forEach(function(s) {
+      var item = createEl('article', 'series-item');
+      var stack = createEl('a', 'series-stack');
+      stack.href = s.url;
+      stack.setAttribute('aria-label', s.title);
+      item.appendChild(stack);
+
+      var text = createEl('div', 'series-text');
+      var title = createEl('h3', 'series-name');
+      var link = createEl('a', '', s.title);
+      link.href = s.url;
+      title.appendChild(link);
+      title.appendChild(createEl('span', 'series-count', s.count + '편'));
+      text.appendChild(title);
+      text.appendChild(createEl('p', 'series-meta', s.desc));
+      item.appendChild(text);
+      grid.appendChild(item);
+
+      fetchCategoryPage(s.url, Math.ceil(s.count / pageSize)).then(function(posts) {
+        var first = posts[posts.length - 1];
+        if (!first) return;
+        stack.href = first.url;
+        stack.setAttribute('aria-label', s.title + ' 첫 편: ' + first.title);
+        if (!first.cover) return;
+        stack.style.setProperty('--cover', 'url("' + first.cover + '")');
+        stack.appendChild(createCover(first));
+      }).catch(function() { /* the card still links to the series */ });
+    });
+
+    list.parentNode.insertBefore(section, list);
+    list.parentNode.insertBefore(createEl('h2', 'section-title', '최근 글'), list);
+  }
+
+  // Post: position in the series, all episodes, and prev/next within the series
+  function initSeriesPost() {
+    var category = document.querySelector('.post-header a.post-category');
+    var nav = document.querySelector('.post-navigation');
+    if (!category || !nav) return;
+    var name = categoryName(category);
+    var series = getSeriesList().filter(function(s) { return s.category === name; })[0];
+    if (!series) return;
+
+    fetchCategoryPage(series.url, 1).then(function(first) {
+      // The page size is a blog setting, so take it from the first page
+      var rest = [];
+      for (var p = 2; first.length && p <= Math.ceil(series.count / first.length); p++) {
+        rest.push(fetchCategoryPage(series.url, p));
+      }
+      return Promise.all([first].concat(rest));
+    }).then(function(pages) {
+      var posts = [].concat.apply([], pages).reverse();
+      var path = window.location.pathname;
+      var index = -1;
+      for (var i = 0; i < posts.length; i++) {
+        if (posts[i].url === path) index = i;
+      }
+      // Leave the page as it is when the numbering would be wrong
+      if (index === -1 || posts.length !== series.count) return;
+
+      var position = posts.length + '편 중 ' + (index + 1) + '번째';
+      category.parentNode.insertBefore(createEl('span', 'series-position', position), category.nextSibling);
+
+      var box = createEl('section', 'series-box');
+      var heading = createEl('h2', 'series-name');
+      var link = createEl('a', '', series.title);
+      link.href = series.url;
+      heading.appendChild(link);
+      box.appendChild(heading);
+      box.appendChild(createEl('p', 'series-meta', series.desc + ' · ' + position));
+
+      var details = document.createElement('details');
+      details.appendChild(createEl('summary', '', '전체 ' + posts.length + '편 보기'));
+      var ol = createEl('ol', 'series-episodes');
+      posts.forEach(function(post, n) {
+        var li = document.createElement('li');
+        var a = createEl('a', '', post.title);
+        a.href = post.url;
+        if (n === index) a.setAttribute('aria-current', 'page');
+        li.appendChild(a);
+        ol.appendChild(li);
+      });
+      details.appendChild(ol);
+      box.appendChild(details);
+      nav.parentNode.insertBefore(box, nav);
+
+      // Prev/next follow the series instead of the whole blog
+      nav.textContent = '';
+      [[posts[index - 1], '이전 편', ''], [posts[index + 1], '다음 편', ' next']].forEach(function(n) {
+        if (!n[0]) return;
+        var a = createEl('a', 'post-nav-item' + n[2]);
+        a.href = n[0].url;
+        if (n[0].cover) a.appendChild(createCover(n[0]));
+        a.appendChild(createEl('span', 'post-nav-label', n[1]));
+        a.appendChild(createEl('span', 'post-nav-title', n[0].title));
+        nav.appendChild(a);
+      });
+
+      // Tistory's "other posts in this category" table repeats the same list
+      var related = document.querySelector('.post-content .another_category');
+      if (related) related.style.display = 'none';
+    }).catch(function() { /* keep the default navigation */ });
+  }
+
+  // --------------------------------------------------
+  // Module 20: Init
   // --------------------------------------------------
   function init() {
     initSkinVariables();
@@ -1281,6 +1487,8 @@
     initReadingPosition();
     initRecentPosts();
     initListHeading();
+    initSeriesHome();
+    initSeriesPost();
   }
 
   document.addEventListener('DOMContentLoaded', init);

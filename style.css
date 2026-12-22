@@ -612,6 +612,7 @@ main > .container {
   font-weight: 700;
   line-height: 1.4;
   margin-bottom: 0.5rem;
+  text-wrap: balance;
 }
 
 .post-card .post-title a {
@@ -730,8 +731,6 @@ main > .container {
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   margin-bottom: 0.75rem;
   text-decoration: none;
 }
@@ -747,6 +746,7 @@ main > .container {
   line-height: 1.3;
   margin-bottom: 1rem;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .post-header .post-meta {
@@ -1321,6 +1321,179 @@ pre code::-webkit-scrollbar-thumb:hover {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+
+/* --------------------------------------------------------------------------
+   Series
+   -------------------------------------------------------------------------- */
+
+.section-title {
+  margin-bottom: 1.25rem;
+  font-size: 1rem;
+}
+
+.series-home {
+  margin-bottom: 3.5rem;
+}
+
+.series-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2rem;
+}
+
+.series-item {
+  min-width: 0;
+}
+
+.series-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.series-name a {
+  color: var(--text-primary);
+}
+
+.series-name a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.series-count {
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-secondary);
+}
+
+.series-meta {
+  margin-bottom: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+/* The first episode's cover on top of a pile. The sheets behind reuse the
+   same image, so each series keeps the colour of its own covers. */
+.series-stack {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  margin: 16px 0 1rem;
+}
+
+.series-stack::before,
+.series-stack::after,
+.series-stack .series-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary) var(--cover, none) 0 0 / 800%;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.1);
+  transition: transform var(--transition-base);
+}
+
+.series-stack::before,
+.series-stack::after {
+  content: "";
+}
+
+.series-stack::before {
+  transform: translateY(-16px) scaleX(0.88);
+  filter: saturate(3) brightness(0.86);
+}
+
+.series-stack::after {
+  transform: translateY(-8px) scaleX(0.94);
+  filter: saturate(2) brightness(0.93);
+}
+
+.series-stack .series-cover {
+  z-index: 1;
+}
+
+.series-stack:hover .series-cover {
+  transform: translateY(4px);
+}
+
+.series-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.series-position {
+  margin-left: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.series-box {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.series-box summary {
+  width: fit-content;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.series-box summary:hover {
+  color: var(--accent);
+}
+
+.series-episodes {
+  margin-top: 0.75rem;
+  padding-left: 2rem;
+  list-style: decimal;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.series-episodes li {
+  padding: 0.25rem 0;
+}
+
+.series-episodes a {
+  color: var(--text-primary);
+}
+
+.series-episodes a:hover,
+.series-episodes [aria-current] {
+  color: var(--accent);
+}
+
+.series-episodes [aria-current] {
+  font-weight: 600;
+}
+
+.post-nav-item .series-cover {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-sm);
+}
+
+.series-box + .post-navigation {
+  margin-top: 1.5rem;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* The first and last episodes have one neighbour: keep it half width */
+.series-box + .post-navigation .post-nav-item {
+  max-width: calc(50% - 0.5rem);
+}
+
+.series-box + .post-navigation .next {
+  margin-left: auto;
 }
 
 
@@ -2726,6 +2899,71 @@ html.dark .plantuml-diagram img {
     aspect-ratio: 16 / 9;
   }
 
+  /* Series - compact rows */
+  .series-home {
+    margin-bottom: 2.5rem;
+  }
+
+  .series-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .series-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .series-stack {
+    flex: 0 0 136px;
+    margin: 12px 0 0;
+  }
+
+  .series-stack::before {
+    transform: translateY(-12px) scaleX(0.88);
+  }
+
+  .series-stack::after {
+    transform: translateY(-6px) scaleX(0.94);
+  }
+
+  .series-text {
+    min-width: 0;
+  }
+
+  .series-box + .post-navigation .post-nav-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: center;
+    column-gap: 1rem;
+    max-width: none;
+    margin-left: 0;
+    padding: 0.75rem;
+    text-align: left;
+  }
+
+  .post-nav-item .series-cover {
+    grid-row: 1 / 3;
+    width: 112px;
+    align-self: center;
+    margin-bottom: 0;
+  }
+
+  .series-box + .post-navigation .post-nav-label {
+    grid-column: 2;
+    justify-content: flex-start;
+    align-self: end;
+  }
+
+  .post-nav-item .series-cover ~ .post-nav-title {
+    grid-column: 2;
+  }
+
+  .series-name {
+    font-size: 1.25rem;
+  }
+
   /* Grid view - single column */
   .post-list.grid-view {
     grid-template-columns: 1fr;
@@ -2917,6 +3155,7 @@ html.dark .plantuml-diagram img {
   .back-to-top,
   .search-overlay,
   .post-navigation,
+  .series-box,
   .comments-section,
   .pagination,
   .toc,
