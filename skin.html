@@ -32,6 +32,10 @@
         var el = document.getElementById('hljs-theme');
         if(el) el.href = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css';
       }
+      // The first page of the home list has its own layout
+      if(location.pathname === '/' && !/[?&]page=(?!1(&|$))/.test(location.search)) {
+        document.documentElement.classList.add('home');
+      }
     })();
   </script>
 
