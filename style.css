@@ -250,6 +250,10 @@ blockquote p:last-child {
   flex-shrink: 0;
 }
 
+.header-brand .blog-subtitle {
+  margin-bottom: 0;
+}
+
 .header-logo a {
   font-size: 1.25rem;
   font-weight: 700;
@@ -339,6 +343,7 @@ blockquote p:last-child {
 }
 
 .header-actions {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -411,6 +416,8 @@ html.dark .dark-toggle .icon-moon {
   background-color: var(--bg-primary);
   border-bottom: 1px solid var(--border-color);
   padding: 1rem 1.5rem;
+  max-height: calc(100vh - var(--header-height));
+  overflow-y: auto;
   z-index: 99;
   animation: slideDown var(--transition-base) ease-out;
 }
@@ -440,6 +447,10 @@ html.dark .dark-toggle .icon-moon {
   font-weight: 500;
   color: var(--text-secondary);
   text-decoration: none;
+}
+
+.mobile-menu [data-sidebar-link] {
+  border-top: 1px solid var(--border-color);
 }
 
 .mobile-menu a:hover {
@@ -485,8 +496,23 @@ main > .container {
   grid-template-columns: 1fr;
 }
 
+.layout.no-sidebar .sidebar {
+  display: none;
+}
+
 .content-area {
   min-width: 0;
+}
+
+.list-title {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.list-empty {
+  padding: 4rem 0;
+  text-align: center;
+  color: var(--text-secondary);
 }
 
 .cover-section {
@@ -521,6 +547,7 @@ main > .container {
 }
 
 .post-card {
+  position: relative;
   display: flex;
   flex-direction: row;
   background-color: var(--bg-primary);
@@ -599,6 +626,18 @@ main > .container {
   transition: color var(--transition-base);
 }
 
+/* Stretch the title link over the whole card */
+.post-card .post-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.post-card a.post-category {
+  position: relative;
+  z-index: 1;
+}
+
 .post-card .post-title a:hover {
   color: var(--accent);
   text-decoration: none;
@@ -607,7 +646,7 @@ main > .container {
 .post-card .post-date {
   font-size: 0.8125rem;
   color: var(--text-tertiary);
-  margin-bottom: 0.75rem;
+  margin-top: 0.75rem;
 }
 
 .post-card .post-summary {
@@ -618,7 +657,6 @@ main > .container {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-top: auto;
   margin-bottom: 0;
 }
 
@@ -758,6 +796,16 @@ main > .container {
   margin-bottom: 1.5rem;
   line-height: 1.8;
   color: var(--text-primary);
+}
+
+/* Keep #section targets clear of the fixed header */
+.post-content h2,
+.post-content h3,
+.post-content h4,
+.comments-section,
+.comment-item,
+.sidebar {
+  scroll-margin-top: calc(var(--header-height) + 1rem);
 }
 
 .post-content h2 {
@@ -928,7 +976,7 @@ main > .container {
   margin-bottom: 2rem;
 }
 
-.protected-post form {
+.protected-post__form {
   display: flex;
   gap: 0.5rem;
   max-width: 360px;
@@ -951,7 +999,7 @@ main > .container {
   border-color: var(--accent);
 }
 
-.protected-post button[type="submit"] {
+.protected-post__form button {
   padding: 0.75rem 1.5rem;
   background-color: var(--accent);
   color: #fff;
@@ -962,7 +1010,7 @@ main > .container {
   transition: background-color var(--transition-base);
 }
 
-.protected-post button[type="submit"]:hover {
+.protected-post__form button:hover {
   background-color: var(--accent-hover);
 }
 
@@ -1080,7 +1128,7 @@ pre code::-webkit-scrollbar-thumb:hover {
 }
 
 /* Hide TOC on smaller screens where there's no room */
-@media (max-width: 1440px) {
+@media (max-width: 1500px) {
   .toc {
     position: static;
     width: 100%;
@@ -1099,6 +1147,10 @@ pre code::-webkit-scrollbar-thumb:hover {
   color: var(--text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.toc-details[open] .toc-title {
   margin-bottom: 0.75rem;
 }
 
@@ -1156,37 +1208,6 @@ pre code::-webkit-scrollbar-thumb:hover {
 .toc::-webkit-scrollbar-thumb {
   background-color: var(--border-color);
   border-radius: 2px;
-}
-
-/* Mobile TOC collapsible */
-.toc-mobile-toggle {
-  display: none;
-  width: 100%;
-  padding: 0.75rem 1rem;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.5rem;
-  transition: background-color var(--transition-base);
-}
-
-.toc-mobile-toggle:hover {
-  background-color: var(--bg-tertiary);
-}
-
-.toc-mobile-toggle svg {
-  width: 16px;
-  height: 16px;
-  transition: transform var(--transition-base);
-}
-
-.toc-mobile-toggle.open svg {
-  transform: rotate(180deg);
 }
 
 
@@ -1583,7 +1604,7 @@ pre code::-webkit-scrollbar-thumb:hover {
   accent-color: var(--accent);
 }
 
-/* Submit button (shared for comment + guestbook) */
+/* Submit button */
 .btn-submit {
   display: inline-flex;
   align-items: center;
@@ -1616,6 +1637,10 @@ pre code::-webkit-scrollbar-thumb:hover {
 .sidebar {
   position: sticky;
   top: calc(var(--header-height) + 2rem);
+  max-height: calc(100vh - var(--header-height) - 3rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .sidebar-widget {
@@ -1759,8 +1784,7 @@ pre code::-webkit-scrollbar-thumb:hover {
   border-top: 1px solid var(--border-color);
 }
 
-.pagination a,
-.pagination span {
+.pagination a {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1784,13 +1808,17 @@ pre code::-webkit-scrollbar-thumb:hover {
   text-decoration: none;
 }
 
-.pagination .current,
-.pagination .selected,
-.pagination a.num:not([href]) {
+.pagination a.num:has(.selected) {
   color: #ffffff;
   background-color: var(--accent);
   border-color: var(--accent);
   font-weight: 600;
+  pointer-events: none;
+}
+
+/* "···" gap between page numbers */
+.pagination a.num:not([href]) {
+  border-color: transparent;
   pointer-events: none;
 }
 
@@ -1814,122 +1842,19 @@ pre code::-webkit-scrollbar-thumb:hover {
    16. Guestbook
    -------------------------------------------------------------------------- */
 
-.guestbook-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+/* Tistory's built-in guestbook widget has light-only inputs */
+html.dark .tt-box-account input,
+html.dark .tt-box-textarea {
+  background-color: var(--bg-secondary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
 }
 
-.guestbook-entry {
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 1.25rem;
-  transition: border-color var(--transition-base);
+html.dark .tt-cmt,
+html.dark .tt_desc,
+html.dark .tt-link-user {
+  color: var(--text-primary) !important;
 }
-
-.guestbook-entry:hover {
-  border-color: var(--border-hover);
-}
-
-.guestbook-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.guestbook-author {
-  font-weight: 600;
-  font-size: 0.9375rem;
-}
-
-.guestbook-date {
-  font-size: 0.8125rem;
-  color: var(--text-tertiary);
-}
-
-.guestbook-body {
-  font-size: 0.9375rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-}
-
-.guestbook-body p:last-child {
-  margin-bottom: 0;
-}
-
-.guestbook-entry > .comment-reply {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  padding-left: 1rem;
-  border-top: 1px solid var(--border-color);
-  border-left: 3px solid var(--accent);
-}
-
-.guestbook-form {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border-color);
-}
-
-.guestbook-form textarea {
-  width: 100%;
-  min-height: 120px;
-  padding: 1rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  resize: vertical;
-  outline: none;
-  transition: border-color var(--transition-base);
-}
-
-.guestbook-form textarea:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-light);
-}
-
-.guestbook-form .form-row {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.guestbook-form input[type="text"],
-.guestbook-form input[type="password"],
-.guestbook-form input[type="url"] {
-  flex: 1;
-  min-width: 120px;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 0.875rem;
-  outline: none;
-  transition: border-color var(--transition-base);
-}
-
-.guestbook-form input[type="text"]:focus,
-.guestbook-form input[type="password"]:focus,
-.guestbook-form input[type="url"]:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-light);
-}
-
-.guestbook-form input[type="url"] {
-  display: block;
-  width: 100%;
-  margin-top: 0.75rem;
-}
-
-/* .btn-submit styles now shared — see comment section */
 
 
 /* --------------------------------------------------------------------------
@@ -1989,13 +1914,16 @@ pre code::-webkit-scrollbar-thumb:hover {
   justify-content: center;
   padding-top: 20vh;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--transition-slow);
+  transition: opacity var(--transition-slow), visibility 0s 0.3s;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
 
 .search-overlay.active {
+  visibility: visible;
+  transition-delay: 0s;
   opacity: 1;
   pointer-events: auto;
 }
@@ -2020,8 +1948,8 @@ pre code::-webkit-scrollbar-thumb:hover {
   display: flex;
   align-items: center;
   padding: 1rem 1.5rem;
+  padding-right: 4rem;
   gap: 0.75rem;
-  border-bottom: 1px solid var(--border-color);
 }
 
 .search-input-wrap svg {
@@ -2033,6 +1961,7 @@ pre code::-webkit-scrollbar-thumb:hover {
 
 .search-input-wrap input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   font-size: 1.125rem;
@@ -2046,7 +1975,8 @@ pre code::-webkit-scrollbar-thumb:hover {
 
 .search-close {
   position: absolute;
-  top: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
   right: 1rem;
   width: 36px;
   height: 36px;
@@ -2133,9 +2063,10 @@ pre code::-webkit-scrollbar-thumb:hover {
   justify-content: center;
   box-shadow: var(--shadow-md);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translateY(20px);
-  transition: opacity var(--transition-base),
+  transition: opacity var(--transition-base), visibility 0s 0.2s,
     transform var(--transition-base),
     background-color var(--transition-base),
     box-shadow var(--transition-base);
@@ -2143,6 +2074,8 @@ pre code::-webkit-scrollbar-thumb:hover {
 }
 
 .back-to-top.visible {
+  visibility: visible;
+  transition-delay: 0s;
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
@@ -2176,7 +2109,7 @@ pre code::-webkit-scrollbar-thumb:hover {
   border-radius: var(--radius-sm);
 }
 
-html.dark .plantuml-diagram img[src$=".svg"] {
+html.dark .plantuml-diagram img {
   filter: invert(0.88) hue-rotate(180deg);
 }
 
@@ -2323,12 +2256,15 @@ html.dark .plantuml-diagram img[src$=".svg"] {
   align-items: center;
   justify-content: center;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--transition-slow);
+  transition: opacity var(--transition-slow), visibility 0s 0.3s;
   cursor: zoom-out;
 }
 
 .lightbox.active {
+  visibility: visible;
+  transition-delay: 0s;
   opacity: 1;
   pointer-events: auto;
 }
@@ -2373,6 +2309,10 @@ html.dark .plantuml-diagram img[src$=".svg"] {
   cursor: zoom-in;
 }
 
+.post-content a img {
+  cursor: pointer;
+}
+
 
 /* --------------------------------------------------------------------------
    25. Keyboard Shortcuts Overlay
@@ -2387,13 +2327,16 @@ html.dark .plantuml-diagram img[src$=".svg"] {
   align-items: center;
   justify-content: center;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--transition-slow);
+  transition: opacity var(--transition-slow), visibility 0s 0.3s;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
 
 .kbd-overlay.active {
+  visibility: visible;
+  transition-delay: 0s;
   opacity: 1;
   pointer-events: auto;
 }
@@ -2566,6 +2509,10 @@ html.dark .plantuml-diagram img[src$=".svg"] {
   color: var(--text-tertiary) !important;
 }
 
+.sidebar-category #treeComponent img[src*="new_ico"] {
+  display: inline;
+}
+
 /* Hide Tistory's decorative tree icons (root folder, leaf markers) for a clean
    text list. The new-post "N" badge (new_ico) is kept — it conveys information —
    and expand/collapse toggles (tab_plus/tab_minus) are left untouched so
@@ -2610,11 +2557,14 @@ html.dark .sidebar-category #treeComponent .ib {
   color: var(--text-secondary);
   z-index: 60;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--transition-base), transform var(--transition-base);
+  transition: opacity var(--transition-base), visibility 0s 0.2s, transform var(--transition-base);
 }
 
 .resume-reading.visible {
+  visibility: visible;
+  transition-delay: 0s;
   opacity: 1;
   pointer-events: auto;
   transform: translateX(-50%) translateY(0);
@@ -2756,26 +2706,8 @@ html.dark .sidebar-category #treeComponent .ib {
   }
 
   .sidebar {
-    display: none;
-  }
-
-  .toc {
-    position: relative;
-    top: 0;
+    position: static;
     max-height: none;
-    margin-bottom: 2rem;
-    padding: 1rem;
-    background-color: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-  }
-
-  .toc-mobile-toggle {
-    display: flex;
-  }
-
-  .toc-list.collapsed {
-    display: none;
   }
 }
 
@@ -2797,6 +2729,21 @@ html.dark .sidebar-category #treeComponent .ib {
   /* Header mobile */
   .header-nav {
     display: none;
+  }
+
+  .header-actions {
+    margin-left: auto;
+  }
+
+  .header-brand {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .header-logo {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .hamburger {
@@ -2872,8 +2819,7 @@ html.dark .sidebar-category #treeComponent .ib {
   }
 
   /* Pagination */
-  .pagination a,
-  .pagination span {
+  .pagination a {
     width: 36px;
     height: 36px;
     font-size: 0.8125rem;
@@ -2993,14 +2939,9 @@ html.dark .sidebar-category #treeComponent .ib {
     right: 1.25rem;
   }
 
-  /* Guestbook */
-  .guestbook-entry {
-    padding: 1rem;
-  }
-
   /* Search */
   .search-input-wrap {
-    padding: 0.75rem 1rem;
+    padding: 0.75rem 4rem 0.75rem 1rem;
   }
 
   .search-input-wrap input {

@@ -22,6 +22,13 @@
     return HLJS_CDN + (isDark ? t.dark : t.light) + '.min.css';
   }
 
+  // Tistory renders BOOL skin options as "1" (on) or "" (off).
+  // A missing attribute (preview.html) counts as on.
+  function isOptionOff(name) {
+    var v = document.body.getAttribute(name);
+    return v === '' || v === '0' || v === 'false';
+  }
+
   // Copy text to clipboard using the modern API with a textarea fallback
   function copyText(text, onDone) {
     function fallback() {
@@ -66,14 +73,9 @@
       return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
     }
 
-    // Apply saved preference or OS preference on load.
-    // Always call applyTheme so the hljs stylesheet matches the resolved
-    // code_theme even for the light/github default (no other module touches it).
-    var saved = localStorage.getItem(STORAGE_KEY);
-    var startDark = saved
-      ? saved === 'dark'
-      : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    applyTheme(startDark ? 'dark' : 'light');
+    // The inline script in <head> already resolved saved preference, skin default
+    // and OS preference. Re-apply it so the hljs stylesheet matches code_theme.
+    applyTheme(getCurrentTheme());
 
     // Toggle button click
     if (toggle) {
@@ -111,12 +113,14 @@
     function openMenu() {
       menu.classList.add('active');
       hamburger.classList.add('active');
+      hamburger.setAttribute('aria-expanded', 'true');
       document.body.classList.add('no-scroll');
     }
 
     function closeMenu() {
       menu.classList.remove('active');
       hamburger.classList.remove('active');
+      hamburger.setAttribute('aria-expanded', 'false');
       document.body.classList.remove('no-scroll');
     }
 
@@ -131,6 +135,11 @@
       } else {
         openMenu();
       }
+    });
+
+    // Same-page links do not reload, so close the menu (and unlock scroll) here
+    menu.addEventListener('click', function(e) {
+      if (e.target.closest('a')) closeMenu();
     });
 
     // Close when clicking outside
@@ -259,6 +268,7 @@
           }
         }
         codeEl.classList.add('language-' + correctedLang);
+        delete codeEl.dataset.highlighted; // hljs skips blocks it already processed
         if (typeof hljs !== 'undefined') {
           hljs.highlightElement(codeEl);
         }
@@ -270,6 +280,7 @@
       try {
         if (typeof hljs !== 'undefined') {
           var allBlocks = document.querySelectorAll('pre > code');
+          var autoDetected = [];
           for (var b = 0; b < allBlocks.length; b++) {
             var codeEl = allBlocks[b];
             var hasLang = false;
@@ -277,21 +288,26 @@
             for (var c = 0; c < classes.length; c++) {
               if (/^language-/.test(classes[c])) { hasLang = true; break; }
             }
-            // If no language class, try to detect from filename comment
+            // No language class: use the filename comment, then the language
+            // chosen in the Tistory editor, then leave it to auto-detection
             if (!hasLang) {
-              var detected = detectLangFromComment(codeEl.textContent);
+              var detected = detectLangFromComment(codeEl.textContent) ||
+                codeEl.parentElement.getAttribute('data-ke-language');
               if (detected) {
                 codeEl.classList.add('language-' + detected);
+              } else {
+                autoDetected.push(codeEl);
               }
             }
           }
           hljs.highlightAll();
 
-          // Post-detection: correct common misidentifications
-          var allCodeBlocks = document.querySelectorAll('pre > code');
-          for (var k = 0; k < allCodeBlocks.length; k++) {
-            correctLanguage(allCodeBlocks[k]);
+          // Correct common misidentifications, but never override a language
+          // the author specified
+          for (var k = 0; k < autoDetected.length; k++) {
+            correctLanguage(autoDetected[k]);
           }
+          loadExtraLanguages();
         }
       } catch (_) { /* hljs not available */ }
 
@@ -300,6 +316,23 @@
       for (var i = 0; i < blocks.length; i++) {
         enhanceCodeBlock(blocks[i]);
       }
+    }
+
+    // Languages missing from the default hljs bundle are fetched only when used
+    function loadExtraLanguages() {
+      ['dart', 'nginx', 'powershell', 'properties', 'dockerfile', 'groovy', 'scala'].forEach(function(lang) {
+        var targets = document.querySelectorAll('pre > code.language-' + lang);
+        if (!targets.length || hljs.getLanguage(lang)) return;
+        var script = document.createElement('script');
+        script.src = HLJS_CDN.replace('/styles/', '/languages/') + lang + '.min.js';
+        script.onload = function() {
+          for (var i = 0; i < targets.length; i++) {
+            delete targets[i].dataset.highlighted;
+            hljs.highlightElement(targets[i]);
+          }
+        };
+        document.head.appendChild(script);
+      });
     }
 
     function enhanceCodeBlock(codeEl) {
@@ -378,10 +411,10 @@
     if (!postContent || !tocContainer) return;
 
     var headings = postContent.querySelectorAll('h2, h3');
-    if (!headings.length) {
-      tocContainer.style.display = 'none';
-      return;
+    if (!headings.length || isOptionOff('data-toc')) {
+      tocContainer.parentNode.removeChild(tocContainer);
     }
+    if (!headings.length) return;
 
     // Slugify helper
     function slugify(text) {
@@ -393,8 +426,12 @@
     }
 
     // Build TOC structure
-    var nav = document.createElement('nav');
-    nav.className = 'toc-nav';
+    var details = document.createElement('details');
+    details.className = 'toc-details';
+    var summary = document.createElement('summary');
+    summary.className = 'toc-title';
+    summary.textContent = '목차';
+    details.appendChild(summary);
     var rootUl = document.createElement('ul');
     rootUl.className = 'toc-list';
 
@@ -404,7 +441,8 @@
     for (var i = 0; i < headings.length; i++) {
       var h = headings[i];
       if (!h.id) {
-        h.id = slugify(h.textContent) || 'heading-' + i;
+        var slug = slugify(h.textContent) || 'heading';
+        h.id = document.getElementById(slug) ? slug + '-' + i : slug;
       }
 
       var li = document.createElement('li');
@@ -435,8 +473,38 @@
       }
     }
 
-    nav.appendChild(rootUl);
-    tocContainer.appendChild(nav);
+    details.appendChild(rootUl);
+    tocContainer.appendChild(details);
+
+    // Laptop widths have no left margin for the TOC: keep it in the sticky
+    // sidebar so it follows the reader. Elsewhere it stays above the post body.
+    var sidebar = document.querySelector('.layout:not(.no-sidebar) .sidebar');
+    var inSidebar = window.matchMedia('(min-width: 1025px) and (max-width: 1500px)');
+    var isNarrow = window.matchMedia('(max-width: 1024px)');
+
+    function placeTOC() {
+      if (!tocContainer.isConnected) return;
+      if (sidebar && inSidebar.matches) {
+        sidebar.insertBefore(tocContainer, sidebar.firstChild);
+      } else {
+        postContent.parentNode.insertBefore(tocContainer, postContent);
+      }
+      details.open = !isNarrow.matches;
+    }
+    placeTOC();
+    [inSidebar, isNarrow].forEach(function(mql) {
+      if (mql.addEventListener) mql.addEventListener('change', placeTOC);
+      else mql.addListener(placeTOC);
+    });
+
+    // Honor a #section link: heading ids are generated here, after the browser
+    // has already tried to scroll to the hash
+    if (window.location.hash) {
+      try {
+        var hashTarget = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+        if (hashTarget) hashTarget.scrollIntoView();
+      } catch (_) { /* malformed hash */ }
+    }
 
     // Scroll spy with IntersectionObserver
     var tocLinks = tocContainer.querySelectorAll('a[data-target]');
@@ -518,7 +586,7 @@
       }
     });
 
-    // Close on Escape, navigate on Enter
+    // Close on Escape
     document.addEventListener('keydown', function(e) {
       if (!overlay.classList.contains('active')) return;
       if (e.key === 'Escape') {
@@ -526,14 +594,15 @@
       }
     });
 
-    if (input) {
-      input.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          var query = input.value.trim();
-          if (query) {
-            window.location.href = '/search/' + encodeURIComponent(query);
-          }
+    // Tistory only searches via /search/{query}; /search?keyword= returns nothing.
+    // Listen to submit so the mobile keyboard's search key works too.
+    var form = overlay.querySelector('[data-search-form]');
+    if (form && input) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var query = input.value.trim();
+        if (query) {
+          window.location.href = '/search/' + encodeURIComponent(query);
         }
       });
     }
@@ -580,9 +649,7 @@
   }
 
   function initPlantUML() {
-    var enableAttr = document.body.getAttribute('data-plantuml-enabled');
-    // Enable by default unless explicitly set to 'false'
-    if (enableAttr === 'false') return;
+    if (isOptionOff('data-plantuml-enabled')) return;
 
     var blocks = document.querySelectorAll('pre > code');
     var targets = [];
@@ -768,17 +835,18 @@
     }
 
     // Sidebar visibility
-    var sidebar = body.getAttribute('data-sidebar');
-    if (sidebar === 'false') {
+    if (isOptionOff('data-sidebar')) {
       var layoutEl = document.querySelector('.layout');
       if (layoutEl) layoutEl.classList.add('no-sidebar');
+      var sidebarLink = document.querySelector('[data-sidebar-link]');
+      if (sidebarLink) sidebarLink.parentNode.removeChild(sidebarLink);
     }
 
-    // TOC visibility
-    var toc = body.getAttribute('data-toc');
-    if (toc === 'false') {
-      var tocEl = document.getElementById('toc');
-      if (tocEl) tocEl.style.display = 'none';
+    // Write button is only useful to people who can log in to the blog
+    var role = window.T && window.T.config && window.T.config.ROLE;
+    if (role === 'guest') {
+      var writeBtn = document.querySelector('.btn-write');
+      if (writeBtn) writeBtn.parentNode.removeChild(writeBtn);
     }
 
     // Code theme (hljs stylesheet) is resolved and applied in initDarkMode,
@@ -909,6 +977,8 @@
     // Attach click to all post images
     var images = postContent.querySelectorAll('img');
     for (var i = 0; i < images.length; i++) {
+      // Tistory opens its own viewer for [data-phocus]; linked images follow the link
+      if (images[i].closest('[data-phocus], a')) continue;
       images[i].addEventListener('click', createImageClickHandler(images[i]));
     }
 
@@ -977,7 +1047,14 @@
       // Ignore if modifier keys are held (except shift for ?)
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-      switch (e.key) {
+      // With a Korean IME active e.key is a jamo (or "Process"), so fall back to
+      // the physical key
+      var key = e.key;
+      if (/^[ㄱ-ㅣ]$|^Process$/.test(key) && /^Key[A-Z]$/.test(e.code)) {
+        key = e.code.charAt(3).toLowerCase();
+      }
+
+      switch (key) {
         case '/':
           e.preventDefault();
           var searchBtn = document.querySelector('.search-toggle');
@@ -990,10 +1067,8 @@
           break;
 
         case 't':
-          var toc = document.getElementById('toc');
-          if (toc) {
-            toc.style.display = toc.style.display === 'none' ? '' : 'none';
-          }
+          var toc = document.querySelector('.toc-details');
+          if (toc) toc.open = !toc.open;
           break;
 
         case 'j':
@@ -1048,10 +1123,13 @@
     }
 
     var saved = positions[path];
-    // Show resume banner if saved position exists and is meaningful (>300px)
+    // Show resume banner if saved position exists and is meaningful (>300px),
+    // unless the browser or a #section link already moved the reader there
     if (saved && saved > 300 && banner) {
       setTimeout(function() {
+        if (window.pageYOffset > 300) return;
         banner.classList.add('visible');
+        setTimeout(function() { banner.classList.remove('visible'); }, 8000);
       }, 1000);
 
       if (goBtn) {
@@ -1075,7 +1153,10 @@
     window.addEventListener('scroll', function() {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(function() {
-        positions[path] = window.pageYOffset;
+        // Finished posts have nothing to resume
+        var finished = postContent.getBoundingClientRect().bottom <= window.innerHeight;
+        delete positions[path];
+        if (!finished) positions[path] = window.pageYOffset;
         // Keep only last 50 entries
         var keys = Object.keys(positions);
         if (keys.length > 50) {
@@ -1158,7 +1239,28 @@
   }
 
   // --------------------------------------------------
-  // Module 18: Init
+  // Module 18: List Page Heading (category / search / tag)
+  // --------------------------------------------------
+  function initListHeading() {
+    var list = document.querySelector('.post-list');
+    if (!list || !/^\/(category|search|tag)\/./.test(window.location.pathname)) return;
+
+    // Tistory puts e.g. "'git'의 검색결과" in the page title
+    var title = document.createElement('h1');
+    title.className = 'list-title';
+    title.textContent = document.title;
+    list.parentNode.insertBefore(title, list);
+
+    if (!list.children.length) {
+      var empty = document.createElement('p');
+      empty.className = 'list-empty';
+      empty.textContent = '글이 없습니다.';
+      list.appendChild(empty);
+    }
+  }
+
+  // --------------------------------------------------
+  // Module 19: Init
   // --------------------------------------------------
   function init() {
     initSkinVariables();
@@ -1178,6 +1280,7 @@
     initKeyboardShortcuts();
     initReadingPosition();
     initRecentPosts();
+    initListHeading();
   }
 
   document.addEventListener('DOMContentLoaded', init);
