@@ -419,8 +419,12 @@
     }
 
     // Build TOC structure
-    var nav = document.createElement('nav');
-    nav.className = 'toc-nav';
+    var details = document.createElement('details');
+    details.className = 'toc-details';
+    var summary = document.createElement('summary');
+    summary.className = 'toc-title';
+    summary.textContent = '목차';
+    details.appendChild(summary);
     var rootUl = document.createElement('ul');
     rootUl.className = 'toc-list';
 
@@ -430,7 +434,8 @@
     for (var i = 0; i < headings.length; i++) {
       var h = headings[i];
       if (!h.id) {
-        h.id = slugify(h.textContent) || 'heading-' + i;
+        var slug = slugify(h.textContent) || 'heading';
+        h.id = document.getElementById(slug) ? slug + '-' + i : slug;
       }
 
       var li = document.createElement('li');
@@ -461,8 +466,38 @@
       }
     }
 
-    nav.appendChild(rootUl);
-    tocContainer.appendChild(nav);
+    details.appendChild(rootUl);
+    tocContainer.appendChild(details);
+
+    // Laptop widths have no left margin for the TOC: keep it in the sticky
+    // sidebar so it follows the reader. Elsewhere it stays above the post body.
+    var sidebar = document.querySelector('.layout:not(.no-sidebar) .sidebar');
+    var inSidebar = window.matchMedia('(min-width: 1025px) and (max-width: 1500px)');
+    var isNarrow = window.matchMedia('(max-width: 1024px)');
+
+    function placeTOC() {
+      if (!tocContainer.isConnected) return;
+      if (sidebar && inSidebar.matches) {
+        sidebar.insertBefore(tocContainer, sidebar.firstChild);
+      } else {
+        postContent.parentNode.insertBefore(tocContainer, postContent);
+      }
+      details.open = !isNarrow.matches;
+    }
+    placeTOC();
+    [inSidebar, isNarrow].forEach(function(mql) {
+      if (mql.addEventListener) mql.addEventListener('change', placeTOC);
+      else mql.addListener(placeTOC);
+    });
+
+    // Honor a #section link: heading ids are generated here, after the browser
+    // has already tried to scroll to the hash
+    if (window.location.hash) {
+      try {
+        var hashTarget = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+        if (hashTarget) hashTarget.scrollIntoView();
+      } catch (_) { /* malformed hash */ }
+    }
 
     // Scroll spy with IntersectionObserver
     var tocLinks = tocContainer.querySelectorAll('a[data-target]');
@@ -1013,10 +1048,8 @@
           break;
 
         case 't':
-          var toc = document.getElementById('toc');
-          if (toc) {
-            toc.style.display = toc.style.display === 'none' ? '' : 'none';
-          }
+          var toc = document.querySelector('.toc-details');
+          if (toc) toc.open = !toc.open;
           break;
 
         case 'j':

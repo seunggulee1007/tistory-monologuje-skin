@@ -775,6 +775,16 @@ main > .container {
   color: var(--text-primary);
 }
 
+/* Keep #section targets clear of the fixed header */
+.post-content h2,
+.post-content h3,
+.post-content h4,
+.comments-section,
+.comment-item,
+.sidebar {
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
 .post-content h2 {
   font-size: 1.75rem;
   margin-top: 3rem;
@@ -1095,7 +1105,7 @@ pre code::-webkit-scrollbar-thumb:hover {
 }
 
 /* Hide TOC on smaller screens where there's no room */
-@media (max-width: 1440px) {
+@media (max-width: 1500px) {
   .toc {
     position: static;
     width: 100%;
@@ -1114,6 +1124,10 @@ pre code::-webkit-scrollbar-thumb:hover {
   color: var(--text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.toc-details[open] .toc-title {
   margin-bottom: 0.75rem;
 }
 
@@ -1171,37 +1185,6 @@ pre code::-webkit-scrollbar-thumb:hover {
 .toc::-webkit-scrollbar-thumb {
   background-color: var(--border-color);
   border-radius: 2px;
-}
-
-/* Mobile TOC collapsible */
-.toc-mobile-toggle {
-  display: none;
-  width: 100%;
-  padding: 0.75rem 1rem;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.5rem;
-  transition: background-color var(--transition-base);
-}
-
-.toc-mobile-toggle:hover {
-  background-color: var(--bg-tertiary);
-}
-
-.toc-mobile-toggle svg {
-  width: 16px;
-  height: 16px;
-  transition: transform var(--transition-base);
-}
-
-.toc-mobile-toggle.open svg {
-  transform: rotate(180deg);
 }
 
 
@@ -1631,6 +1614,10 @@ pre code::-webkit-scrollbar-thumb:hover {
 .sidebar {
   position: sticky;
   top: calc(var(--header-height) + 2rem);
+  max-height: calc(100vh - var(--header-height) - 3rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .sidebar-widget {
@@ -2675,19 +2662,6 @@ html.dark .sidebar-category #treeComponent .ib {
     position: relative;
     top: 0;
     max-height: none;
-    margin-bottom: 2rem;
-    padding: 1rem;
-    background-color: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-  }
-
-  .toc-mobile-toggle {
-    display: flex;
-  }
-
-  .toc-list.collapsed {
-    display: none;
   }
 }
 
