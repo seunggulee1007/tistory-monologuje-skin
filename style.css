@@ -2088,7 +2088,7 @@ html.dark .tt-link-user {
   border-radius: var(--radius-sm);
 }
 
-html.dark .plantuml-diagram img[src$=".svg"] {
+html.dark .plantuml-diagram img {
   filter: invert(0.88) hue-rotate(180deg);
 }
 

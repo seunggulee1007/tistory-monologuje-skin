@@ -261,6 +261,7 @@
           }
         }
         codeEl.classList.add('language-' + correctedLang);
+        delete codeEl.dataset.highlighted; // hljs skips blocks it already processed
         if (typeof hljs !== 'undefined') {
           hljs.highlightElement(codeEl);
         }
@@ -272,6 +273,7 @@
       try {
         if (typeof hljs !== 'undefined') {
           var allBlocks = document.querySelectorAll('pre > code');
+          var autoDetected = [];
           for (var b = 0; b < allBlocks.length; b++) {
             var codeEl = allBlocks[b];
             var hasLang = false;
@@ -279,21 +281,26 @@
             for (var c = 0; c < classes.length; c++) {
               if (/^language-/.test(classes[c])) { hasLang = true; break; }
             }
-            // If no language class, try to detect from filename comment
+            // No language class: use the filename comment, then the language
+            // chosen in the Tistory editor, then leave it to auto-detection
             if (!hasLang) {
-              var detected = detectLangFromComment(codeEl.textContent);
+              var detected = detectLangFromComment(codeEl.textContent) ||
+                codeEl.parentElement.getAttribute('data-ke-language');
               if (detected) {
                 codeEl.classList.add('language-' + detected);
+              } else {
+                autoDetected.push(codeEl);
               }
             }
           }
           hljs.highlightAll();
 
-          // Post-detection: correct common misidentifications
-          var allCodeBlocks = document.querySelectorAll('pre > code');
-          for (var k = 0; k < allCodeBlocks.length; k++) {
-            correctLanguage(allCodeBlocks[k]);
+          // Correct common misidentifications, but never override a language
+          // the author specified
+          for (var k = 0; k < autoDetected.length; k++) {
+            correctLanguage(autoDetected[k]);
           }
+          loadExtraLanguages();
         }
       } catch (_) { /* hljs not available */ }
 
@@ -302,6 +309,23 @@
       for (var i = 0; i < blocks.length; i++) {
         enhanceCodeBlock(blocks[i]);
       }
+    }
+
+    // Languages missing from the default hljs bundle are fetched only when used
+    function loadExtraLanguages() {
+      ['dart', 'nginx', 'powershell', 'properties', 'dockerfile', 'groovy', 'scala'].forEach(function(lang) {
+        var targets = document.querySelectorAll('pre > code.language-' + lang);
+        if (!targets.length || hljs.getLanguage(lang)) return;
+        var script = document.createElement('script');
+        script.src = HLJS_CDN.replace('/styles/', '/languages/') + lang + '.min.js';
+        script.onload = function() {
+          for (var i = 0; i < targets.length; i++) {
+            delete targets[i].dataset.highlighted;
+            hljs.highlightElement(targets[i]);
+          }
+        };
+        document.head.appendChild(script);
+      });
     }
 
     function enhanceCodeBlock(codeEl) {
