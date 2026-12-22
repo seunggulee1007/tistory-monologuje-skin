@@ -117,9 +117,10 @@
     </div>
 
     <!-- Mobile nav drawer -->
-    <div class="mobile-menu" data-mobile-nav aria-hidden="true">
+    <div class="mobile-menu" data-mobile-nav>
       <nav aria-label="모바일 내비게이션">
         [##_blog_menu_##]
+        <a href="#sidebar" data-sidebar-link>카테고리 · 최근 글</a>
       </nav>
     </div>
   </header>
@@ -183,7 +184,7 @@
                 </s_article_rep_thumbnail>
 
                 <div class="post-info">
-                  <span class="post-category">[##_article_rep_category_##]</span>
+                  <a href="[##_article_rep_category_link_##]" class="post-category">[##_article_rep_category_##]</a>
                   <h2 class="post-title">
                     <a href="[##_article_rep_link_##]">[##_article_rep_title_##]</a>
                   </h2>
@@ -197,7 +198,7 @@
               <article class="post">
                 <!-- Post header -->
                 <header class="post-header">
-                  <span class="post-category">[##_article_rep_category_##]</span>
+                  <a href="[##_article_rep_category_link_##]" class="post-category">[##_article_rep_category_##]</a>
                   <h1 class="post-title">[##_article_rep_title_##]</h1>
                   <div class="post-meta">
                     <time datetime="[##_article_rep_date_##]">[##_article_rep_date_##]</time>
@@ -399,7 +400,7 @@
       <!-- ========================================================
            SIDEBAR
            ======================================================== -->
-      <div class="sidebar" role="complementary" aria-label="사이드바">
+      <div class="sidebar" id="sidebar" role="complementary" aria-label="사이드바">
         <!-- Profile (revealed by JS only when a profile image is set in skin settings) -->
         <div class="sidebar-widget" data-profile hidden>
           <div class="sidebar-profile">
@@ -437,7 +438,7 @@
   <!-- ============================================================
        SEARCH OVERLAY
        ============================================================ -->
-  <div class="search-overlay" data-search-overlay aria-hidden="true" role="dialog" aria-modal="true" aria-label="검색">
+  <div class="search-overlay" data-search-overlay role="dialog" aria-modal="true" aria-label="검색">
     <div class="search-container">
       <button type="button" class="search-close" data-action="close-search" aria-label="검색 닫기">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -459,7 +460,7 @@
   <!-- ============================================================
        IMAGE LIGHTBOX
        ============================================================ -->
-  <div class="lightbox" data-lightbox aria-hidden="true" role="dialog" aria-modal="true" aria-label="이미지 확대">
+  <div class="lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="이미지 확대">
     <button type="button" class="lightbox-close" aria-label="닫기">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -472,7 +473,7 @@
   <!-- ============================================================
        KEYBOARD SHORTCUTS
        ============================================================ -->
-  <div class="kbd-overlay" data-kbd-overlay aria-hidden="true" role="dialog" aria-modal="true" aria-label="키보드 단축키">
+  <div class="kbd-overlay" data-kbd-overlay role="dialog" aria-modal="true" aria-label="키보드 단축키">
     <div class="kbd-inner">
       <h3>키보드 단축키</h3>
       <div class="kbd-grid">

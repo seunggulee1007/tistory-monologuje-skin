@@ -113,12 +113,14 @@
     function openMenu() {
       menu.classList.add('active');
       hamburger.classList.add('active');
+      hamburger.setAttribute('aria-expanded', 'true');
       document.body.classList.add('no-scroll');
     }
 
     function closeMenu() {
       menu.classList.remove('active');
       hamburger.classList.remove('active');
+      hamburger.setAttribute('aria-expanded', 'false');
       document.body.classList.remove('no-scroll');
     }
 
@@ -133,6 +135,11 @@
       } else {
         openMenu();
       }
+    });
+
+    // Same-page links do not reload, so close the menu (and unlock scroll) here
+    menu.addEventListener('click', function(e) {
+      if (e.target.closest('a')) closeMenu();
     });
 
     // Close when clicking outside
@@ -579,7 +586,7 @@
       }
     });
 
-    // Close on Escape, navigate on Enter
+    // Close on Escape
     document.addEventListener('keydown', function(e) {
       if (!overlay.classList.contains('active')) return;
       if (e.key === 'Escape') {
@@ -587,14 +594,15 @@
       }
     });
 
-    if (input) {
-      input.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          var query = input.value.trim();
-          if (query) {
-            window.location.href = '/search/' + encodeURIComponent(query);
-          }
+    // Tistory only searches via /search/{query}; /search?keyword= returns nothing.
+    // Listen to submit so the mobile keyboard's search key works too.
+    var form = overlay.querySelector('[data-search-form]');
+    if (form && input) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var query = input.value.trim();
+        if (query) {
+          window.location.href = '/search/' + encodeURIComponent(query);
         }
       });
     }
@@ -830,6 +838,8 @@
     if (isOptionOff('data-sidebar')) {
       var layoutEl = document.querySelector('.layout');
       if (layoutEl) layoutEl.classList.add('no-sidebar');
+      var sidebarLink = document.querySelector('[data-sidebar-link]');
+      if (sidebarLink) sidebarLink.parentNode.removeChild(sidebarLink);
     }
 
     // Write button is only useful to people who can log in to the blog
@@ -1113,10 +1123,13 @@
     }
 
     var saved = positions[path];
-    // Show resume banner if saved position exists and is meaningful (>300px)
+    // Show resume banner if saved position exists and is meaningful (>300px),
+    // unless the browser or a #section link already moved the reader there
     if (saved && saved > 300 && banner) {
       setTimeout(function() {
+        if (window.pageYOffset > 300) return;
         banner.classList.add('visible');
+        setTimeout(function() { banner.classList.remove('visible'); }, 8000);
       }, 1000);
 
       if (goBtn) {
@@ -1140,7 +1153,10 @@
     window.addEventListener('scroll', function() {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(function() {
-        positions[path] = window.pageYOffset;
+        // Finished posts have nothing to resume
+        var finished = postContent.getBoundingClientRect().bottom <= window.innerHeight;
+        delete positions[path];
+        if (!finished) positions[path] = window.pageYOffset;
         // Keep only last 50 entries
         var keys = Object.keys(positions);
         if (keys.length > 50) {
@@ -1223,7 +1239,28 @@
   }
 
   // --------------------------------------------------
-  // Module 18: Init
+  // Module 18: List Page Heading (category / search / tag)
+  // --------------------------------------------------
+  function initListHeading() {
+    var list = document.querySelector('.post-list');
+    if (!list || !/^\/(category|search|tag)\/./.test(window.location.pathname)) return;
+
+    // Tistory puts e.g. "'git'의 검색결과" in the page title
+    var title = document.createElement('h1');
+    title.className = 'list-title';
+    title.textContent = document.title;
+    list.parentNode.insertBefore(title, list);
+
+    if (!list.children.length) {
+      var empty = document.createElement('p');
+      empty.className = 'list-empty';
+      empty.textContent = '글이 없습니다.';
+      list.appendChild(empty);
+    }
+  }
+
+  // --------------------------------------------------
+  // Module 19: Init
   // --------------------------------------------------
   function init() {
     initSkinVariables();
@@ -1243,6 +1280,7 @@
     initKeyboardShortcuts();
     initReadingPosition();
     initRecentPosts();
+    initListHeading();
   }
 
   document.addEventListener('DOMContentLoaded', init);
