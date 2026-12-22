@@ -22,6 +22,13 @@
     return HLJS_CDN + (isDark ? t.dark : t.light) + '.min.css';
   }
 
+  // Tistory renders BOOL skin options as "1" (on) or "" (off).
+  // A missing attribute (preview.html) counts as on.
+  function isOptionOff(name) {
+    var v = document.body.getAttribute(name);
+    return v === '' || v === '0' || v === 'false';
+  }
+
   // Copy text to clipboard using the modern API with a textarea fallback
   function copyText(text, onDone) {
     function fallback() {
@@ -66,14 +73,9 @@
       return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
     }
 
-    // Apply saved preference or OS preference on load.
-    // Always call applyTheme so the hljs stylesheet matches the resolved
-    // code_theme even for the light/github default (no other module touches it).
-    var saved = localStorage.getItem(STORAGE_KEY);
-    var startDark = saved
-      ? saved === 'dark'
-      : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    applyTheme(startDark ? 'dark' : 'light');
+    // The inline script in <head> already resolved saved preference, skin default
+    // and OS preference. Re-apply it so the hljs stylesheet matches code_theme.
+    applyTheme(getCurrentTheme());
 
     // Toggle button click
     if (toggle) {
@@ -378,10 +380,10 @@
     if (!postContent || !tocContainer) return;
 
     var headings = postContent.querySelectorAll('h2, h3');
-    if (!headings.length) {
-      tocContainer.style.display = 'none';
-      return;
+    if (!headings.length || isOptionOff('data-toc')) {
+      tocContainer.parentNode.removeChild(tocContainer);
     }
+    if (!headings.length) return;
 
     // Slugify helper
     function slugify(text) {
@@ -580,9 +582,7 @@
   }
 
   function initPlantUML() {
-    var enableAttr = document.body.getAttribute('data-plantuml-enabled');
-    // Enable by default unless explicitly set to 'false'
-    if (enableAttr === 'false') return;
+    if (isOptionOff('data-plantuml-enabled')) return;
 
     var blocks = document.querySelectorAll('pre > code');
     var targets = [];
@@ -768,17 +768,16 @@
     }
 
     // Sidebar visibility
-    var sidebar = body.getAttribute('data-sidebar');
-    if (sidebar === 'false') {
+    if (isOptionOff('data-sidebar')) {
       var layoutEl = document.querySelector('.layout');
       if (layoutEl) layoutEl.classList.add('no-sidebar');
     }
 
-    // TOC visibility
-    var toc = body.getAttribute('data-toc');
-    if (toc === 'false') {
-      var tocEl = document.getElementById('toc');
-      if (tocEl) tocEl.style.display = 'none';
+    // Write button is only useful to people who can log in to the blog
+    var role = window.T && window.T.config && window.T.config.ROLE;
+    if (role === 'guest') {
+      var writeBtn = document.querySelector('.btn-write');
+      if (writeBtn) writeBtn.parentNode.removeChild(writeBtn);
     }
 
     // Code theme (hljs stylesheet) is resolved and applied in initDarkMode,

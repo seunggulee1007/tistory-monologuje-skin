@@ -24,7 +24,8 @@
   <script>
     (function(){
       var theme = localStorage.getItem('monolog-theme');
-      var defaultDark = '[##_var_dark_mode_default_##]' === 'true';
+      // Tistory renders BOOL options as '1' (on) or '' (off)
+      var defaultDark = /^(1|true)$/.test('[##_var_dark_mode_default_##]');
       var isDark = theme === 'dark' || (!theme && (defaultDark || window.matchMedia('(prefers-color-scheme: dark)').matches));
       if(isDark){
         document.documentElement.classList.add('dark');

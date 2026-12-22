@@ -485,6 +485,10 @@ main > .container {
   grid-template-columns: 1fr;
 }
 
+.layout.no-sidebar .sidebar {
+  display: none;
+}
+
 .content-area {
   min-width: 0;
 }
