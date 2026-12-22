@@ -83,6 +83,27 @@ html.dark {
 }
 
 
+/* A page, card or row that took its colour from a cover image (set by script.js).
+   Everything else is derived, so a new series needs no colour of its own here. */
+@supports (color: oklch(from red l c h)) {
+  html.tinted,
+  .tinted {
+    --band: var(--cover-tint);
+    --accent: oklch(from var(--cover-hue) 0.5 0.18 h);
+    --accent-hover: oklch(from var(--cover-hue) 0.42 0.17 h);
+    --accent-light: var(--cover-tint);
+  }
+
+  html.dark.tinted,
+  html.dark .tinted {
+    --band: oklch(from var(--cover-hue) 0.28 0.05 h);
+    --accent: oklch(from var(--cover-hue) 0.78 0.12 h);
+    --accent-hover: oklch(from var(--cover-hue) 0.7 0.14 h);
+    --accent-light: oklch(from var(--cover-hue) 0.28 0.05 h);
+  }
+}
+
+
 /* --------------------------------------------------------------------------
    2. Reset & Base
    -------------------------------------------------------------------------- */
@@ -655,6 +676,187 @@ main > .container {
 }
 
 
+/* Full-width colour band behind a block that starts right under the header */
+.home .post-card:nth-child(1 of :not(.notice)),
+.tinted .post-header {
+  position: relative;
+}
+
+.home .post-card:nth-child(1 of :not(.notice))::before,
+.tinted .post-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-2rem - var(--header-height)) -100vw 0;
+  background-color: var(--band, var(--bg-secondary));
+  transition: background-color var(--transition-slow);
+}
+
+.tinted .post-header {
+  border-bottom-color: transparent;
+}
+
+.tinted .post-header .post-meta {
+  color: var(--text-secondary);
+}
+
+.tinted .toc {
+  background-color: var(--bg-primary);
+}
+
+main {
+  position: relative;
+  z-index: 0;
+  overflow-x: clip;
+}
+
+.home .header,
+.tinted .header {
+  background-color: var(--band, var(--bg-secondary));
+  border-bottom-color: transparent;
+}
+
+/* Home: latest post */
+.home .layout {
+  grid-template-columns: 1fr;
+}
+
+.home .post-card:nth-child(1 of :not(.notice)) {
+  flex-direction: row-reverse;
+  gap: 3rem;
+  min-height: 420px;
+  padding: 0;
+  border-bottom: none;
+}
+
+/* Crop to the screenshot: --top and --side are the shares of the cover around it */
+.home .post-card:nth-child(1 of :not(.notice)) .post-thumbnail {
+  position: relative;
+  width: 50%;
+  aspect-ratio: calc(16 * (1 - 2 * var(--side, 0))) / calc(9 * (1 - var(--top, 0)));
+  align-self: flex-end;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  opacity: 0;
+  transition: opacity var(--transition-slow);
+}
+
+.home .post-card:nth-child(1 of :not(.notice)) .post-thumbnail.ready {
+  opacity: 1;
+}
+
+.post-card .post-thumbnail[hidden] {
+  display: none;
+}
+
+.home .post-card:nth-child(1 of :not(.notice)) .post-thumbnail img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(100% / (1 - 2 * var(--side, 0)));
+  max-width: none;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  transform: translateX(-50%);
+}
+
+.home .post-card:nth-child(1 of :not(.notice)) .post-info {
+  align-self: center;
+  padding: 1rem 0 3rem;
+}
+
+.home .post-card:nth-child(1 of :not(.notice)) .post-card-meta {
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+
+.home .post-card:nth-child(1 of :not(.notice)) .post-category {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.home .post-card:nth-child(1 of :not(.notice)) .post-summary {
+  max-width: 40rem;
+}
+
+.home .post-card:nth-child(1 of :not(.notice)) .post-date {
+  font-size: inherit;
+}
+
+.home .post-card:nth-child(1 of :not(.notice)) .post-title {
+  margin-bottom: 1.25rem;
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.post-subtitle {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.45em;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+/* Home: the rest is a compact index */
+.home .post-card:nth-child(n + 2 of :not(.notice)) {
+  align-items: baseline;
+  padding: 1rem 0;
+}
+
+.home .post-card:nth-child(n + 2 of :not(.notice)) :is(.post-thumbnail, .post-summary) {
+  display: none;
+}
+
+.home .post-card:nth-child(n + 2 of :not(.notice)) .post-info {
+  display: grid;
+  grid-template-columns: 9rem 1fr auto;
+  align-items: baseline;
+  column-gap: 1.5rem;
+}
+
+.home .post-card:nth-child(n + 2 of :not(.notice)) .post-card-meta {
+  display: contents;
+}
+
+.home .post-card:nth-child(n + 2 of :not(.notice)) .post-title {
+  grid-area: 1 / 2;
+  margin-bottom: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.home .post-card:nth-child(n + 2 of :not(.notice)) .post-category {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.home .tinted .post-category {
+  color: var(--accent);
+}
+
+/* Home: categories under the list, side by side */
+.home .sidebar {
+  position: static;
+  max-height: none;
+}
+
+.home [data-recent-posts] {
+  display: none;
+}
+
+.home .sidebar-category .tt_category {
+  margin-left: -0.5rem;
+}
+
+.home .sidebar-category .category_list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+
 /* --------------------------------------------------------------------------
    7. Post List - Grid View
    -------------------------------------------------------------------------- */
@@ -741,11 +943,11 @@ main > .container {
 }
 
 .post-header .post-title {
-  font-size: 2rem;
+  font-size: 2.5rem;
   font-weight: 800;
-  line-height: 1.3;
+  line-height: 1.25;
   margin-bottom: 1rem;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -1330,27 +1532,49 @@ pre code::-webkit-scrollbar-thumb:hover {
 
 .section-title {
   margin-bottom: 1.25rem;
-  font-size: 1rem;
+  font-size: 1.25rem;
 }
 
 .series-home {
-  margin-bottom: 3.5rem;
+  margin: 4rem 0;
 }
 
 .series-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 2rem;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(200px, 1fr);
+  gap: 1.5rem;
+  overflow-x: auto;
 }
 
 .series-item {
+  position: relative;
   min-width: 0;
+  overflow: hidden;
+  padding-bottom: 1.5rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-secondary);
+  transition: background-color var(--transition-slow);
+}
+
+.series-item.tinted {
+  background-color: var(--band);
+}
+
+.series-first {
+  display: block;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 1.25rem;
+}
+
+.series-item > :not(.series-first) {
+  padding: 0 1rem;
 }
 
 .series-name {
-  font-size: 1.5rem;
+  font-size: 1.4375rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .series-name a {
@@ -1363,60 +1587,15 @@ pre code::-webkit-scrollbar-thumb:hover {
 }
 
 .series-count {
-  margin-left: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--text-secondary);
+  margin-right: 0.5rem;
+  font-weight: 700;
+  color: var(--accent);
 }
 
 .series-meta {
   margin-bottom: 0;
   font-size: 0.875rem;
   color: var(--text-secondary);
-}
-
-/* The first episode's cover on top of a pile. The sheets behind reuse the
-   same image, so each series keeps the colour of its own covers. */
-.series-stack {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 9;
-  margin: 16px 0 1rem;
-}
-
-.series-stack::before,
-.series-stack::after,
-.series-stack .series-cover {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-sm);
-  background: var(--bg-tertiary) var(--cover, none) 0 0 / 800%;
-  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.1);
-  transition: transform var(--transition-base);
-}
-
-.series-stack::before,
-.series-stack::after {
-  content: "";
-}
-
-.series-stack::before {
-  transform: translateY(-16px) scaleX(0.88);
-  filter: saturate(3) brightness(0.86);
-}
-
-.series-stack::after {
-  transform: translateY(-8px) scaleX(0.94);
-  filter: saturate(2) brightness(0.93);
-}
-
-.series-stack .series-cover {
-  z-index: 1;
-}
-
-.series-stack:hover .series-cover {
-  transform: translateY(4px);
 }
 
 .series-cover {
@@ -2899,37 +3078,51 @@ html.dark .plantuml-diagram img {
     aspect-ratio: 16 / 9;
   }
 
-  /* Series - compact rows */
-  .series-home {
-    margin-bottom: 2.5rem;
+  /* Home */
+  .home .post-card:nth-child(1 of :not(.notice)) {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0;
+    min-height: 0;
   }
 
+  .home .post-card:nth-child(1 of :not(.notice)) .post-thumbnail {
+    width: 100%;
+  }
+
+  .home .post-card:nth-child(1 of :not(.notice)) .post-info {
+    align-self: stretch;
+    padding: 0.5rem 0 2rem;
+  }
+
+  .home .post-card:nth-child(n + 2 of :not(.notice)) .post-info {
+    align-self: stretch;
+    grid-template-columns: 1fr auto;
+    row-gap: 0.25rem;
+  }
+
+  .home .post-card:nth-child(n + 2 of :not(.notice)) .post-title {
+    grid-area: 2 / 1 / 3 / 3;
+    font-size: 1.0625rem;
+  }
+
+  .series-home {
+    margin: 2.5rem 0;
+  }
+
+  /* Series - swipe sideways */
   .series-grid {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    grid-auto-columns: 78%;
+    gap: 0.75rem;
+    margin: 0 -1rem;
+    padding: 0 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 1rem;
   }
 
   .series-item {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .series-stack {
-    flex: 0 0 136px;
-    margin: 12px 0 0;
-  }
-
-  .series-stack::before {
-    transform: translateY(-12px) scaleX(0.88);
-  }
-
-  .series-stack::after {
-    transform: translateY(-6px) scaleX(0.94);
-  }
-
-  .series-text {
-    min-width: 0;
+    scroll-snap-align: start;
   }
 
   .series-box + .post-navigation .post-nav-item {
@@ -2958,10 +3151,6 @@ html.dark .plantuml-diagram img {
 
   .post-nav-item .series-cover ~ .post-nav-title {
     grid-column: 2;
-  }
-
-  .series-name {
-    font-size: 1.25rem;
   }
 
   /* Grid view - single column */

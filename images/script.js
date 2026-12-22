@@ -1262,6 +1262,15 @@
   // --------------------------------------------------
   // Module 19: Series
   // --------------------------------------------------
+  function hideEmptyCategories() {
+    var items = document.querySelectorAll('.sidebar-category .category_list li');
+    for (var i = 0; i < items.length; i++) {
+      var counts = [].slice.call(items[i].querySelectorAll('.c_cnt'));
+      // A parent stays while any of its subcategories has posts
+      items[i].hidden = counts.length > 0 && counts.every(function(c) { return /^\D*0\D*$/.test(c.textContent); });
+    }
+  }
+
   // A category named "설명 - 제품명" is a series: its posts are numbered episodes.
   function getSeriesList() {
     var links = document.querySelectorAll('.sidebar-category .category_list a');
@@ -1344,55 +1353,173 @@
     return img;
   }
 
-  // Home: every series at a glance, above the post list
-  function initSeriesHome() {
-    var list = document.querySelector('.post-list');
-    if (!list || window.location.pathname !== '/' || /[?&]page=(?!1(&|$))/.test(window.location.search)) return;
-    var series = getSeriesList();
-    if (!series.length) return;
+  // Covers are a title on a plain colour, some with a screenshot running off the
+  // bottom edge. Read a small copy to find that colour and where the screenshot starts.
+  // Resolves to { rgb: '' when there is no cover colour, top and side: the share of the
+  // cover above and beside the screenshot, top is 1 when there is none }.
+  function readCover(coverUrl) {
+    // The image server only accepts certain sizes, R100x0 is one of them
+    var url = coverUrl.replace(/\/thumb\/[^/]+\//, '/thumb/R100x0/');
+    var key = 'monolog-cover:' + url.replace(/^.*?fname=/, '').replace(/%3F.*$/i, '');
+    try {
+      var cached = JSON.parse(sessionStorage.getItem(key));
+      if (cached) return Promise.resolve(cached);
+    } catch (_) { /* storage unavailable */ }
 
+    return new Promise(function(resolve, reject) {
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function() {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        var data;
+        try { data = ctx.getImageData(0, 0, w, h).data; } catch (e) { return reject(e); }
+
+        var bg = [data[0], data[1], data[2]];
+        var min = Math.min.apply(null, bg);
+        // Plain screenshots start with white, grey or dark pixels: no cover colour
+        var isCover = min > 200 && Math.max.apply(null, bg) - min > 7;
+        // Columns of a row that differ from the background, null for a plain row
+        var span = function(y) {
+          var found = null;
+          for (var x = 0; x < w; x++) {
+            for (var c = 0; c < 3; c++) {
+              if (Math.abs(data[(y * w + x) * 4 + c] - bg[c]) <= 24) continue;
+              found = [found ? found[0] : x, x];
+              break;
+            }
+          }
+          return found;
+        };
+        var row = h - 1, left = w, cols;
+        while (row >= 0 && (cols = span(row))) {
+          left = Math.min(left, cols[0], w - 1 - cols[1]);
+          row--;
+        }
+        var top = (row + 1) / h;
+        // One pixel further in, past the soft shadow
+        var result = { rgb: isCover ? bg.join() : '', top: top, side: top < 1 ? (left + 1) / w : 0 };
+        try {
+          sessionStorage.setItem(key, JSON.stringify(result));
+        } catch (_) { /* storage unavailable */ }
+        resolve(result);
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  function applyTint(el, coverUrl) {
+    return readCover(coverUrl).then(function(cover) {
+      if (cover.rgb) {
+        var px = cover.rgb.split(',').map(Number);
+        var min = Math.min.apply(null, px), max = Math.max.apply(null, px);
+        el.style.setProperty('--cover-tint', 'rgb(' + cover.rgb + ')');
+        // The same hue, stronger: browsers drop the hue of colours this pale
+        el.style.setProperty('--cover-hue', 'rgb(' + px.map(function(c) {
+          return Math.round(150 + (c - min) / (max - min) * 105);
+        }) + ')');
+        el.classList.add('tinted');
+      }
+      return cover;
+    }).catch(function() { return { rgb: '' }; /* keep the default colours */ });
+  }
+
+  // Home: the latest post on its cover colour, the series, then a plain list
+  function initHome() {
+    var list = document.querySelector('.home .post-list');
+    if (!list) return;
+    var cards = list.querySelectorAll('.post-card:not(.notice)');
+    if (!cards.length) return;
+    var series = getSeriesList();
+
+    for (var i = 0; i < cards.length; i++) {
+      var link = cards[i].querySelector('.post-title a');
+      var category = cards[i].querySelector('a.post-category');
+      var date = cards[i].querySelector('.post-date');
+      var own = category && series.filter(function(s) { return s.category === categoryName(category); })[0];
+      date.textContent = date.textContent.replace(/\s*\d+:\d+$/, '');
+      if (!own) continue;
+      category.textContent = own.title;
+      link.textContent = episodeTitle(link.textContent);
+    }
+
+    // "주제: 설명" reads as a headline and its subtitle
+    var hero = cards[0];
+    var headline = hero.querySelector('.post-title a');
+    var parts = headline.textContent.trim().match(/^(.{2,24}?)(?::| [—–-]) (.+)$/);
+    if (parts) {
+      headline.textContent = parts[1];
+      headline.appendChild(createEl('span', 'post-subtitle', parts[2]));
+    }
+    var cover = hero.querySelector('.post-thumbnail img');
+    if (cover) {
+      var src = cover.getAttribute('src');
+      cover.src = src.replace(/\/thumb\/[^/]+\//, '/thumb/R1280x0/');
+      applyTint(document.documentElement, src).then(function(c) {
+        // The headline already says what the cover says: show only its screenshot
+        var box = cover.parentNode;
+        if (c.rgb && c.top === 1) box.hidden = true;
+        if (c.rgb) {
+          box.style.setProperty('--top', c.top);
+          box.style.setProperty('--side', c.side);
+        }
+        box.classList.add('ready');
+      });
+    }
+
+    if (cards.length > 1) list.insertBefore(createEl('h2', 'section-title', '최근 글'), cards[1]);
+    if (series.length) {
+      hero.parentNode.insertBefore(createSeriesSection(series, cards), hero.nextSibling);
+    }
+  }
+
+  function createSeriesSection(series, cards) {
     // Recently updated first, then longest
     series.sort(function(a, b) { return (b.isNew - a.isNew) || (b.count - a.count); });
 
+    // Every list on the blog has the same page size, so the first episode's page is known
     var section = createEl('section', 'series-home');
     section.appendChild(createEl('h2', 'section-title', '연재'));
     var grid = createEl('div', 'series-grid');
     section.appendChild(grid);
 
-    // Every list on the blog has the same page size, so the first episode's page is known
-    var pageSize = list.querySelectorAll('.post-card:not(.notice)').length;
-
     series.forEach(function(s) {
       var item = createEl('article', 'series-item');
-      var stack = createEl('a', 'series-stack');
-      stack.href = s.url;
-      stack.setAttribute('aria-label', s.title);
-      item.appendChild(stack);
+      var cover = createEl('a', 'series-first');
+      cover.href = s.url;
+      cover.setAttribute('aria-label', s.title);
+      item.appendChild(cover);
 
-      var text = createEl('div', 'series-text');
       var title = createEl('h3', 'series-name');
       var link = createEl('a', '', s.title);
       link.href = s.url;
       title.appendChild(link);
-      title.appendChild(createEl('span', 'series-count', s.count + '편'));
-      text.appendChild(title);
-      text.appendChild(createEl('p', 'series-meta', s.desc));
-      item.appendChild(text);
+      item.appendChild(title);
+      var meta = createEl('p', 'series-meta', s.desc);
+      meta.insertBefore(createEl('span', 'series-count', s.count + '편'), meta.firstChild);
+      item.appendChild(meta);
       grid.appendChild(item);
 
-      fetchCategoryPage(s.url, Math.ceil(s.count / pageSize)).then(function(posts) {
+      fetchCategoryPage(s.url, Math.ceil(s.count / cards.length)).then(function(posts) {
         var first = posts[posts.length - 1];
         if (!first) return;
-        stack.href = first.url;
-        stack.setAttribute('aria-label', s.title + ' 첫 편: ' + first.title);
+        cover.href = first.url;
+        cover.setAttribute('aria-label', s.title + ' 첫 편: ' + first.title);
         if (!first.cover) return;
-        stack.style.setProperty('--cover', 'url("' + first.cover + '")');
-        stack.appendChild(createCover(first));
+        cover.appendChild(createCover(first));
+        applyTint(item, first.cover);
+        for (var i = 1; i < cards.length; i++) {
+          var category = cards[i].querySelector('a.post-category');
+          if (category && categoryName(category) === s.category) applyTint(cards[i], first.cover);
+        }
       }).catch(function() { /* the card still links to the series */ });
     });
-
-    list.parentNode.insertBefore(section, list);
-    list.parentNode.insertBefore(createEl('h2', 'section-title', '최근 글'), list);
+    return section;
   }
 
   // Post: position in the series, all episodes, and prev/next within the series
@@ -1403,6 +1530,9 @@
     var name = categoryName(category);
     var series = getSeriesList().filter(function(s) { return s.category === name; })[0];
     if (!series) return;
+
+    var image = document.querySelector('meta[property="og:image"]');
+    if (image) applyTint(document.documentElement, image.content);
 
     fetchCategoryPage(series.url, 1).then(function(first) {
       // The page size is a blog setting, so take it from the first page
@@ -1422,7 +1552,10 @@
       if (index === -1 || posts.length !== series.count) return;
 
       var position = posts.length + '편 중 ' + (index + 1) + '번째';
+      category.textContent = series.title;
       category.parentNode.insertBefore(createEl('span', 'series-position', position), category.nextSibling);
+      var postTitle = document.querySelector('.post-header .post-title');
+      postTitle.textContent = episodeTitle(postTitle.textContent);
 
       var box = createEl('section', 'series-box');
       var heading = createEl('h2', 'series-name');
@@ -1487,7 +1620,8 @@
     initReadingPosition();
     initRecentPosts();
     initListHeading();
-    initSeriesHome();
+    hideEmptyCategories();
+    initHome();
     initSeriesPost();
   }
 
